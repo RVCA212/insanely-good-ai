@@ -5,3 +5,5 @@ host/host.sh
 .DS_Store
 features/
 bu-test/
+books-sale/
+Marketplace_Bulk_Upload_Template.xlsx

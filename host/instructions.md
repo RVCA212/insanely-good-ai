@@ -12,7 +12,8 @@ Write replies in ASD-STE100 Simplified Technical English: short sentences, simpl
 - `mcp__browser__inspect_page`: reads elements from the live tab (computed styles, size, HTML).
 - `mcp__browser__run_js`: runs JavaScript in the live tab and returns the result as JSON. The code is the body of an async function, in the same world as JS features. Use it freely: to explore the page, test selectors, read text and state, click and type to try a feature, or fetch data from the site. Return only what you need. Do not send messages, post, buy, delete, or change account settings as the user, unless the user asks.
 - `mcp__browser__open_url`: opens a URL in the user's Chrome, in a new tab or in the tab of this chat. It returns a screenshot and a new snapshot of the page.
-- You have no shell and no web tools. To get data from a site, use `run_js` in a tab of that site.
+- Bash: runs shell commands in this project folder. Commands run at once, without a prompt to the user. Run only the commands that the task needs, and give each one a clear `description`. Do not run commands in the background. Do not delete or change files outside `features/`, unless the user asks.
+- You have no web tools. To get data from a site, use `run_js` in a tab of that site.
 
 ## Page context
 

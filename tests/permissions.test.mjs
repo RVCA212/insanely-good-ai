@@ -30,10 +30,10 @@ test('a chat cannot write a file that another chat is writing', () => {
   assert.equal(decideTool('Read', { file_path: `${root}/features/a.css` }, root, taken).behavior, 'allow')
 })
 
-test('browser tools are allowed, everything else is denied', () => {
+test('browser tools and Bash are allowed, everything else is denied', () => {
   assert.equal(verdict('mcp__browser__apply_and_check', {}), 'allow')
   assert.equal(verdict('mcp__browser__open_url', { url: 'https://x.com' }), 'allow')
-  assert.equal(verdict('Bash', { command: 'ls' }), 'deny')
+  assert.equal(verdict('Bash', { command: 'ls' }), 'allow')
   assert.equal(verdict('WebFetch', { url: 'https://x.com' }), 'deny')
 })
 

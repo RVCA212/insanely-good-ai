@@ -221,7 +221,7 @@ function matchesSearch(feature, terms) {
 }
 
 function renderFeatures() {
-  $('feature-count').textContent = features.length ? `(${features.length})` : ''
+  $('feature-count').textContent = features.length || ''
   const query = $('feature-search').value.trim()
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
   const shown = features.filter((feature) => matchesSearch(feature, terms))
@@ -563,7 +563,7 @@ async function send() {
     updateButtons()
     return
   }
-  port.postMessage({ type: 'chat', chatId: chat.id, text, sessionId: chat.sessionId, context, devtools: $('devtools').checked })
+  port.postMessage({ type: 'chat', chatId: chat.id, text, sessionId: chat.sessionId, context, devtools: $('devtools').checked, model: $('model').value, effort: $('effort').value })
 }
 
 // ---------- Page functions (Chrome runs these inside the tab, so they use no outside names) ----------
@@ -713,6 +713,8 @@ $('history-button').addEventListener('click', () => showPastChats($('history').h
 $('features-button').addEventListener('click', () => showView($('features-view').hidden ? 'features' : 'chat'))
 $('settings-button').addEventListener('click', () => showView($('settings-view').hidden ? 'settings' : 'chat'))
 $('devtools').addEventListener('change', () => chrome.storage.local.set({ devtools: $('devtools').checked }))
+$('model').addEventListener('change', () => chrome.storage.local.set({ model: $('model').value }))
+$('effort').addEventListener('change', () => chrome.storage.local.set({ effort: $('effort').value }))
 $('feature-search').addEventListener('input', () => renderFeatures())
 document.addEventListener('click', (event) => {
   if (!$('history').hidden && !event.target.closest('#history, #history-button')) showPastChats(false)
@@ -728,7 +730,7 @@ chrome.tabs.onUpdated.addListener((_id, info) => {
   if (info.url || info.status === 'complete') showTarget()
 })
 
-const stored = await chrome.storage.local.get(['chatId', 'transcript', 'sessionId', 'updatedAt', 'pastChats', 'disabled', 'features', 'devtools'])
+const stored = await chrome.storage.local.get(['chatId', 'transcript', 'sessionId', 'updatedAt', 'pastChats', 'disabled', 'features', 'devtools', 'model', 'effort'])
 current = {
   id: stored.chatId ?? crypto.randomUUID(),
   sessionId: stored.sessionId ?? null,
@@ -740,6 +742,8 @@ pastChats = (stored.pastChats ?? []).map((chat) => ({ id: chat.sessionId, ...cha
 disabled = stored.disabled ?? []
 features = stored.features ?? []
 $('devtools').checked = stored.devtools ?? false // off for new users
+$('model').value = stored.model ?? 'opus'
+$('effort').value = stored.effort ?? 'medium'
 for (const entry of current.transcript) render(entry)
 showEmpty()
 renderFeatures()

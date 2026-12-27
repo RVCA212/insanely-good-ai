@@ -191,7 +191,7 @@ function takenBy(turn) {
   return new Set([...turns.values()].filter((other) => other !== turn).flatMap((other) => [...other.files]))
 }
 
-async function chat({ chatId, text: userText, sessionId, context, devtools = false }) {
+async function chat({ chatId, text: userText, sessionId, context, devtools = false, model = 'opus', effort = 'medium' }) {
   // Messages about this turn carry the chat id, so the panel can show them in the right chat.
   const emit = (message) => send({ ...message, chatId })
   if (turns.has(chatId)) return emit({ type: 'error', message: 'Claude is still working on the last message in this chat.' })
@@ -216,6 +216,8 @@ async function chat({ chatId, text: userText, sessionId, context, devtools = fal
       instructions: devtools ? DEVTOOLS_ON : DEVTOOLS_OFF,
       browserServer: browserServer(turn),
       devtools,
+      model,
+      effort,
       canUseTool: async (name, input) => {
         const decision = decideTool(name, input, ROOT, takenBy(turn))
         if (decision.behavior === 'allow' && WRITE_TOOLS.has(name)) turn.files.add(resolve(ROOT, String(input.file_path)))

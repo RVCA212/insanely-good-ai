@@ -78,34 +78,53 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 12px;
+  padding: 6px 8px 6px 12px;
   border-bottom: 1px solid var(--line);
 }
 
-.title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-#features-button[aria-pressed='true'] {
-  background: var(--user);
-  font-weight: 600;
-}
-
-#settings-button[aria-pressed='true'] {
-  background: var(--user);
-}
-
+.title,
 .actions {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 2px;
 }
 
-button.icon {
+.title .dot {
+  margin-right: 6px;
+}
+
+/* Header buttons have no box until hover, or while their view is open. */
+:is(.title, .actions) button {
   display: inline-flex;
   align-items: center;
-  padding: 3px 7px;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 8px;
+  color: var(--muted);
+  background: none;
+  border: none;
+  font-weight: 550;
+  transition: background-color 0.12s, color 0.12s;
+}
+
+:is(.title, .actions) button.icon {
+  width: 28px;
+  padding: 0;
+}
+
+:is(.title, .actions) button:is(:hover:not(:disabled), [aria-pressed='true'], [aria-expanded='true']) {
+  color: var(--text);
+  background: var(--user);
+}
+
+:is(.title, .actions) button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+#features-button {
+  color: var(--text);
 }
 
 .history {
@@ -216,6 +235,8 @@ button.icon {
 }
 
 .count {
+  color: var(--muted);
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
@@ -542,7 +563,28 @@ textarea:focus {
   align-items: center;
 }
 
-.hint {
+.selectors {
+  display: flex;
+  gap: 4px;
+  margin-left: -4px;
+}
+
+.select {
+  padding: 3px 4px;
+  font: inherit;
   color: var(--muted);
-  font-size: 11px;
+  background: var(--bg);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.select:hover {
+  color: var(--text);
+  background: var(--user);
+}
+
+.select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }

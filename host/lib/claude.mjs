@@ -5,7 +5,8 @@ import { homedir } from 'node:os'
 import { basename, delimiter, join } from 'node:path'
 import { query } from '@anthropic-ai/claude-agent-sdk'
 
-const TOOLS = ['Read', 'Glob', 'Grep', 'Write', 'Edit']
+const TOOLS = ['Read', 'Glob', 'Grep', 'Write', 'Edit', 'Bash']
+const DEEPSEEK = 'fireworks/accounts/fireworks/routers/deepseek-v4p1-flash-1214-ultrafast'
 const DEVTOOLS_MCP = createRequire(import.meta.url).resolve('chrome-devtools-mcp/build/src/bin/chrome-devtools-mcp.js')
 
 /**
@@ -44,6 +45,30 @@ export function claudeEnv(base = process.env) {
   return env
 }
 
+/** DeepSeek V4.1 Flash Ultra-fast through the LangSmith gateway. The key is in the macOS Keychain. */
+export function deepseekEnv(key, base = process.env) {
+  return {
+    ...claudeEnv(base),
+    ANTHROPIC_BASE_URL: 'https://gateway.smith.langchain.com',
+    ANTHROPIC_AUTH_TOKEN: key,
+    ANTHROPIC_DEFAULT_OPUS_MODEL: DEEPSEEK,
+    ANTHROPIC_DEFAULT_SONNET_MODEL: DEEPSEEK,
+    ANTHROPIC_DEFAULT_HAIKU_MODEL: DEEPSEEK,
+    ANTHROPIC_DEFAULT_FABLE_MODEL: DEEPSEEK,
+    CLAUDE_CODE_SUBAGENT_MODEL: DEEPSEEK
+  }
+}
+
+function deepseekKey() {
+  return new Promise((resolve, reject) => {
+    execFile('/usr/bin/security', ['find-generic-password', '-s', 'claude-deepseek', '-w'], (_error, stdout) => {
+      const key = stdout.trim()
+      if (key) resolve(key)
+      else reject(new Error('There is no DeepSeek key. Run this in Terminal: security add-generic-password -a "$USER" -s claude-deepseek -w'))
+    })
+  })
+}
+
 export function loginStatus(claudePath) {
   return new Promise((resolve) => {
     execFile(claudePath, ['auth', 'status', '--json'], { env: claudeEnv(), timeout: 15000 }, (_error, stdout) => {
@@ -69,6 +94,8 @@ export function describeTool(name, input = {}) {
       return `Listing files ${input.pattern ?? ''}`
     case 'Grep':
       return `Searching for "${input.pattern ?? ''}"`
+    case 'Bash':
+      return `Running ${input.command ?? 'a command'}`
     case 'mcp__browser__apply_and_check':
       return 'Reloading the page to check the result'
     case 'mcp__browser__inspect_page':
@@ -84,18 +111,24 @@ export function describeTool(name, input = {}) {
 
 /**
  * Runs one turn. Returns the session id to resume next time.
+ * `model`: 'opus', 'sonnet', 'haiku' or 'deepseek'.
+ * `effort`: 'low', 'medium', 'high', 'xhigh' or 'max'.
  * `devtools`: the user turned on Chrome DevTools in the panel settings (off by default).
  */
-export async function runTurn({ claudePath, root, prompt, resume, instructions, browserServer, devtools, canUseTool, signal, emit }) {
+export async function runTurn({ claudePath, root, prompt, resume, instructions, browserServer, devtools, model, effort, canUseTool, signal, emit }) {
   const abortController = new AbortController()
   signal.addEventListener('abort', () => abortController.abort(), { once: true })
   let sessionId = resume
+  const deepseek = model === 'deepseek'
+  const env = deepseek ? deepseekEnv(await deepseekKey()) : claudeEnv()
   const run = query({
     prompt,
     options: {
       cwd: root,
       pathToClaudeCodeExecutable: claudePath,
-      env: claudeEnv(),
+      env,
+      model: deepseek ? DEEPSEEK : model,
+      effort,
       // Isolation: none of the user's ~/.claude settings, CLAUDE.md, skills, plugins or MCP servers.
       settingSources: [],
       strictMcpConfig: true,

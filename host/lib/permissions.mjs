@@ -11,14 +11,15 @@ export function isInside(dir, target) {
 /**
  * The chat's tool policy. Page text can carry prompt injection, and features run on
  * all of the user's sites, so Claude reads only this project and writes only
- * .js and .css files in features/. No shell, no web.
+ * .js and .css files in features/. No web tools. Bash is the exception: the user chose to
+ * run every command without a prompt, and a command can do anything that the user can do.
  * The chrome-devtools tools act on all of the user's tabs. They can save to and upload
  * local files, so their file paths (any `...Path` or `...Paths` input) must be in context/.
  * `taken`: absolute paths that other chats are writing now. Two chats must not write one file.
  */
 export function decideTool(name, input, root, taken = new Set()) {
   const allow = { behavior: 'allow', updatedInput: input }
-  if (name.startsWith('mcp__browser__')) return allow
+  if (name === 'Bash' || name.startsWith('mcp__browser__')) return allow
   if (name.startsWith('mcp__chrome-devtools__')) {
     const context = join(root, 'context')
     const paths = Object.entries(input).filter(([key]) => /Paths?$/.test(key)).flatMap(([, value]) => value)
